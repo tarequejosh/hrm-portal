@@ -16,4 +16,9 @@ public class Job {
     private String description;
     private String department;
     private String location;
+    
+    // Manually adding setter for id
+    public void setId(Long id) {
+        this.id = id;
+    }
 }
