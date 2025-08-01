@@ -9,7 +9,11 @@ const Jobs = () => {
     department: '', 
     location: '' 
   });
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [employees, setEmployees] = useState([]);
+  const [showEmployees, setShowEmployees] = useState(false);
   const API_URL = 'http://localhost:8080/api/jobs';
+  const EMPLOYEE_API_URL = 'http://localhost:8081/api/employees';
 
   useEffect(() => {
     fetchJobs();
@@ -22,6 +26,27 @@ const Jobs = () => {
     } catch (error) {
       console.error('Error fetching jobs:', error);
     }
+  };
+
+  const fetchEmployeesForJob = async (jobId) => {
+    try {
+      const response = await axios.get(`${EMPLOYEE_API_URL}/job/${jobId}`);
+      setEmployees(response.data);
+      setShowEmployees(true);
+    } catch (error) {
+      console.error('Error fetching employees for job:', error);
+    }
+  };
+
+  const handleViewEmployees = (job) => {
+    setSelectedJob(job);
+    fetchEmployeesForJob(job.id);
+  };
+
+  const handleCloseEmployees = () => {
+    setShowEmployees(false);
+    setSelectedJob(null);
+    setEmployees([]);
   };
 
   const handleInputChange = (e) => {
@@ -117,6 +142,12 @@ const Jobs = () => {
                         {job.department} • {job.location}
                       </h6>
                       <p className="card-text">{job.description}</p>
+                      <button 
+                        className="btn btn-sm btn-outline-primary mt-2"
+                        onClick={() => handleViewEmployees(job)}
+                      >
+                        View Employees ({job.employeeCount || 0})
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -127,6 +158,49 @@ const Jobs = () => {
           )}
         </div>
       </div>
+
+      {/* Employees Modal */}
+      {showEmployees && selectedJob && (
+        <div className="modal" style={{ display: 'block', backgroundColor: 'rgba(0,0,0,0.5)' }}>
+          <div className="modal-dialog">
+            <div className="modal-content">
+              <div className="modal-header">
+                <h5 className="modal-title">Employees for {selectedJob.title}</h5>
+                <button type="button" className="btn-close" onClick={handleCloseEmployees}></button>
+              </div>
+              <div className="modal-body">
+                {employees.length > 0 ? (
+                  <table className="table table-striped">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {employees.map((employee) => (
+                        <tr key={employee.id}>
+                          <td>{employee.name}</td>
+                          <td>{employee.email}</td>
+                          <td>{employee.department}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p>No employees found for this job.</p>
+                )}
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={handleCloseEmployees}>
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

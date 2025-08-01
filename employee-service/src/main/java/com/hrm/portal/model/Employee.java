@@ -15,4 +15,5 @@ public class Employee {
     private String name;
     private String email;
     private String department;
+    private Long jobId; // ID of the job this employee is associated with
 }

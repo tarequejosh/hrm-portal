@@ -73,10 +73,10 @@ hs_err_pid*
 # Maven
 target/
 
-# Spring Boot
-**/src/main/resources/application*.properties
-**/src/main/resources/application*.yml
-**/src/main/resources/application*.yaml
+# Spring Boot (temporarily allowing for configuration)
+# **/src/main/resources/application*.properties
+# **/src/main/resources/application*.yml
+# **/src/main/resources/application*.yaml
 
 # H2 Database
 *.db
